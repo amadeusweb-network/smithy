@@ -7,7 +7,7 @@ function checkSite(site $site, domain $domain = null) {
 		$mismatch[] = 'local: ' . printReadable(['given' => $site->localUrl, 'expected' => $site->expectedLocalUrl]);
 
 	if ($domain) {
-		$expectedLive = $domain->getSiteInfo($site->parentFolder, $site->folder, VARLive);
+		$expectedLive = $domain->getSiteInfo($site->parentFolder, $site->folder, site::live);
 		$expectedLive = str_replace('www.', '', $expectedLive);
 		if ($expectedLive != $site->liveUrl)
 			$mismatch[] = 'live: ' . printReadable(['given' => $site->liveUrl, 'expected' => $expectedLive]);
@@ -20,11 +20,11 @@ function checkSite(site $site, domain $domain = null) {
 	$loader = !getQueryParameter('slim') ? '%hr%%nl%<iframe src="%health%"></iframe>' : '';
 	echo replaceItems('<h3>%match%<a href="%health%" target="_blank">%health%</a>%br%<a href="%url%" target="_blank">%name%' . $img . '</a>' . $loader . '%nl%%nl%', [
 			'hr' => HRTAG, 'br' => BRNL, 'nl' => NEWLINE,
-			'url' => $url = $site->getUrl(_getUrlKeySansPreview()),
+			'url' => $url = $site->getUrl(),
 			'health' => $url . '?health=1',
 			'name' => $site->name,
 			'logo' => $site->assetUrl . $site->key . '-logo.png',
-			'match' => bootstrapAndUX::colouredDiv(count($mismatch) ? 'url mismatch<pre>' . implode(BRNL, $mismatch) .'</pre>' : 'urls match', count($mismatch) ? bootstrapAndUX::danger : bootstrapAndUX::success),
+			'match' => colors::div(count($mismatch) ? 'url mismatch<pre>' . implode(BRNL, $mismatch) .'</pre>' : 'urls match', count($mismatch) ? colors::danger : colors::success),
 		], WRAPREPLACE);
 }
 

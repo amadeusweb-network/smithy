@@ -8,7 +8,7 @@ echo '<input type="submit" value="Check Health" data-action="./check/" />' . NEW
 echo '<input type="submit" value="List Domains" data-action="./domains/" />' . NEWLINE;
 
 
-bootstrapAndUX::colouredDiv('These domains are cached from www/whois/network/sites.tsv and rendered using datatables...', bootstrapAndUX::warning, nodeValue());
+colors::div('These domains are cached from www/whois/network/sites.tsv and rendered using datatables...', colors::warning, nodeValue());
 
 function get_color($yes) { return $yes ? 'dark bg-success' : ''; }
 function folderLink($folder, $root = false) {
@@ -61,6 +61,13 @@ foreach (domain::$all as $id => $item) {
 	$item = domain::cast($item);
 	if ($domainId && $domainId != $id) continue;
 	variable('thisDomain', $item);
+
+	if (is_local() && $domainId && $domainId == $id) {
+		$generate = getQueryParameter('sites') == 'generate';
+		echo getLink('Regenerate Sites PHP', pageUrl('health/?domain=' . $id .'&sites=generate'), buttons::buttonOutline($generate ? colors::success : colors::primary)) . BRNL;
+		if ($generate) $item->saveEntry();
+		echo BRNL;
+	}
 
 	echo replaceItems($line, [
 		'nl' => BRNL,
