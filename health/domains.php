@@ -32,5 +32,5 @@ function appendSite(site $site, domain $domain, $folder = '') {
 	if ($folder) $in .= ' (' . $folder . ')';
 	$img = '<img src="'.$site->assetUrl . $site->key .'-logo.png" class="img-fluid img-max-200" />';
 	$name = getLink($site->siteName . HRTAG . $img, $site->getUrl());
-	return array_merge(['domain' => $in, 'site' => $name], $array);
+	return array_merge(['site' => $name, 'domain' => $in], $array);
 }

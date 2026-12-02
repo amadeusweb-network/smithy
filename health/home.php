@@ -23,18 +23,18 @@ function folderLink($folder, $root = false) {
 
 if ($domainId = getQueryParameter('domain')) {
 	echo CBCO;
-	$item = domain::$all[$domainId];
-	variable('thisDomain', $item);
+	$item = domain::$known[$domainId];
 
 	if ($folderId = getQueryParameter('folder')) {
-		h2('This Folder\'s Sites');
+		h2(humanize($folderId) . ' Sites');
 
-		
+		echo sitesHealth($item->getSites($folderId), $item);
+		echo CBCO;
 
-		h2('This Folder');
+		h2(humanize($domainId) . ' Selected Folder(s)');
 		echo folderLink($folderId, true) . BRNL;
 
-		foreach ($item->subFolders as $folder) {
+		if ($item->subFolders) foreach ($item->subFolders as $folder) {
 			if ($folderId != 'all' && $folderId != $folder) continue;
 			$params = ['%subfol%' => $folder];
 			$local = replaceItems($item->localBase, $params);
@@ -44,10 +44,10 @@ if ($domainId = getQueryParameter('domain')) {
 		echo CBCO;
 	}
 
-	h2('This Domain\'s Folders', cssUX::m0);
+	h2(humanize($domainId) . ' Domain', cssUX::m0);
 	echo replaceItems('%1%%0%%checkbox% Folders:%0%%folders%', [BRNL, $item->heading,
 		'checkbox' => tagUX::checkbox('', '', true, ['onchange' => "$('.check-folder').prop('checked', $(this).prop('checked'));"]),
-		'folders' => folderLink('all') . BRNL . implode(BRNL, array_map(function ($fol) {  return folderLink($fol); }, $item->subFolders)),
+		'folders' => folderLink('all') . BRNL . ($item->subFolders ? implode(BRNL, array_map(function ($fol) {  return folderLink($fol); }, $item->subFolders)) : 'no folders'),
 	], WRAPREPLACE);
 	echo CBCO;
 }
@@ -57,10 +57,9 @@ $line = ($domainId ? '' : CBCO) . '%checkbox%%name%%nl%
 mainSites:%nl%%sites%%nl%
 ';
 
-foreach (domain::$all as $id => $item) {
+foreach (domain::$known as $id => $item) {
 	$item = domain::cast($item);
 	if ($domainId && $domainId != $id) continue;
-	variable('thisDomain', $item);
 
 	if (is_local() && $domainId && $domainId == $id) {
 		$generate = getQueryParameter('sites') == 'generate';
@@ -73,10 +72,7 @@ foreach (domain::$all as $id => $item) {
 		'nl' => BRNL,
 		'checkbox' => tagUX::checkbox('domain[]', $id, !$domainId, ['class' => 'check-domain']),
 		'name' => getLink($item->heading, pageUrl('health/?domain=' . $id), get_color($domainId == $id)),
-		'sites' => implode(BRNL, array_map(function ($site) { 
-				return ' &mdash; ' . getLink('<u>' . $site . '</u>', replaceNetworkUrls('%urlOf-spring%health/?site=' . $site), get_color(getQueryParameter('site') == $site))
-					. ' &mdash;&gt; visit: ' . getSiteLink($site, variable('thisDomain'));
-			}, $item->mainSites)),
+		'sites' => sitesHealth($item->mainSites, $item),
 	], WRAPREPLACE);
 }
 

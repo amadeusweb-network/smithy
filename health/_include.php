@@ -1,5 +1,4 @@
 <?php
-
 function checkSite(site $site, domain $domain = null) {
 	$mismatch = [];
 
@@ -26,6 +25,15 @@ function checkSite(site $site, domain $domain = null) {
 			'logo' => $site->assetUrl . $site->key . '-logo.png',
 			'match' => colors::div(count($mismatch) ? 'url mismatch<pre>' . implode(BRNL, $mismatch) .'</pre>' : 'urls match', count($mismatch) ? colors::danger : colors::success),
 		], WRAPREPLACE);
+}
+
+function sitesHealth($sites, $domain) {
+	variable('thisDomain', $domain);
+	return implode(BRNL, array_map(function($site) {
+		if (is_object($site)) $site = site::cast($site)->path;
+		return ' &mdash; ' . getLink('<u>' . $site . '</u>', replaceNetworkUrls('%urlOf-spring%health/?site=' . $site), get_color(getQueryParameter('site') == $site))
+			. ' &mdash;&gt; visit: ' . getSiteLink($site, variable('thisDomain'));
+	}, $sites));
 }
 
 class healthFilters {

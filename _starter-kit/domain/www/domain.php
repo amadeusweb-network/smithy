@@ -1,5 +1,5 @@
 <?php
-domain::add('legacy', __DIR__, false, new domain([
+domain::add('legacy', __DIR__, domain::OnlyThis, new domain([
 		'folder' => 'legacy/',
 		'heading' => 'CS YM JE',
 		'local' => 'http://localhost/legacy/%subfol%/%site%/',
