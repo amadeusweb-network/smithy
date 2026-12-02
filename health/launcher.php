@@ -6,7 +6,7 @@ echo '<form method="get" action="./">' . NEWLINE;
 $autosubmit = ['onchange' => 'this.form.submit();'];
 
 $items = ['' => 'Select Domain'];
-foreach (domain::$all as $key => $item) {
+foreach (domain::$known as $key => $item) {
 	$item = domain::cast($item);
 	$items[$key] = $item->heading;
 }
@@ -14,7 +14,7 @@ foreach (domain::$all as $key => $item) {
 echo tagUX::select('domain', $items, $previous = getQueryParameter('domain'), $autosubmit) . BRNL;
 
 if ($previous) {
-	$item = domain::$all[$previous];
+	$item = domain::$known[$previous];
 	$items = ['' => 'Select Folder'];
 	foreach ($item->subFolders as $key)
 		$items[$key] = humanize($key);

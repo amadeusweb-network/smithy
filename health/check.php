@@ -4,7 +4,7 @@ contentBox(nodeValue(), cssUX::container . ' mt-3');
 
 $filter = (new healthFilters())->showInput();
 
-foreach (domain::$all as $id => $item) {
+foreach (domain::$known as $id => $item) {
 	$item = domain::cast($item);
 	if ($filter->skipDomain($id)) continue;
 

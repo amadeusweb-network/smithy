@@ -4,17 +4,17 @@ $filter = (new healthFilters())->showInput();
 
 $items = [];
 
-foreach (domain::$all as $id => $item) {
+foreach (domain::$known as $id => $item) {
 	$item = domain::cast($item);
 	if ($filter->skipDomain($id)) continue;
 
 	$site = site::getInfo($item->folder . 'www', $item);
-	if (!$site)
-		showDebugging('www missing', $item->folder . 'www');
-	else
+	if ($site)
 		$items[] = appendSite($site, $item);
+	else if (is_local())
+		showDebugging('www missing', $item->folder . 'www');
 
-	foreach ($item->subFolders as $fol) {
+	if ($item->subFolders) foreach ($item->subFolders as $fol) {
 		if ($filter->skipFolder($fol)) continue;
 		foreach ($item->getSites($fol) as $site)
 			$items[] = appendSite($site, $item, $fol);
